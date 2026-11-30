@@ -125,4 +125,19 @@ class TranslationTest extends TestCase
         $this->assertSame('0', $merged->getTranslation());
         $this->assertSame('0', $merged->getPlural());
     }
+
+    public function testMergeKeepsPluralTranslationsOverEmptyTemplate(): void
+    {
+        $template = Translation::create(null, '%d file');
+        $template->setPlural('%d files');
+        $template->translatePlural('');
+
+        $translation = Translation::create(null, '%d file');
+        $translation->setPlural('%d files');
+        $translation->translatePlural('%d fichiers');
+
+        $merged = $template->mergeWith($translation);
+
+        $this->assertSame(['%d fichiers'], $merged->getPluralTranslations());
+    }
 }

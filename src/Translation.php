@@ -283,13 +283,29 @@ class Translation
             $merged->previousPlural = $translation->previousPlural;
         }
 
-        if (empty($merged->pluralTranslations) || (!empty($translation->pluralTranslations) && $override)) {
+        if (!self::hasPluralValues($merged->pluralTranslations)
+            || (self::hasPluralValues($translation->pluralTranslations) && $override)
+        ) {
             $merged->pluralTranslations = $translation->pluralTranslations;
         }
 
         $merged->disable($translation->isDisabled());
 
         return $merged;
+    }
+
+    /**
+     * Checks whether any plural translation is set. A PO template has empty msgstr[n] lines, which do not count.
+     */
+    private static function hasPluralValues(array $values): bool
+    {
+        foreach ($values as $value) {
+            if (self::hasValue($value)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
