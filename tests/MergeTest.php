@@ -137,10 +137,25 @@ class MergeTest extends TestCase
         $translation->disable();
         $po->add($translation);
 
-        $merged = $scanned->mergeWith($po, Merge::SCAN_AND_LOAD)->find(null, 'Obsolete');
+        $merged = $scanned->mergeWith($po)->find(null, 'Obsolete');
 
         $this->assertFalse($merged->isDisabled());
         $this->assertSame('Obsolète', $merged->getTranslation());
+    }
+
+    public function testOverrideKeepsTheOtherSideObsolete(): void
+    {
+        $old = Translations::create();
+        $old->add(Translation::create(null, 'Obsolete'));
+
+        $new = Translations::create();
+        $translation = Translation::create(null, 'Obsolete');
+        $translation->disable();
+        $new->add($translation);
+
+        $merged = $old->mergeWith($new, Merge::TRANSLATIONS_OVERRIDE)->find(null, 'Obsolete');
+
+        $this->assertTrue($merged->isDisabled());
     }
 
     private function assertSnapshot(string $name, Translations $translations, bool $forceCreate = false): void
