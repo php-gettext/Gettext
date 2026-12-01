@@ -289,13 +289,8 @@ class Translation
             $merged->pluralTranslations = $translation->pluralTranslations;
         }
 
-        // With TRANSLATIONS_OVERRIDE the other side decides whether the entry is obsolete.
-        // Otherwise it stays obsolete only when it is obsolete on both sides, so a string
-        // that is used again comes back with its translation
-        if ($override) {
+        if (!($strategy & Merge::DISABLED_OURS)) {
             $merged->disable($translation->isDisabled());
-        } else {
-            $merged->disable($merged->isDisabled() && $translation->isDisabled());
         }
 
         return $merged;

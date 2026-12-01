@@ -28,6 +28,8 @@ final class Merge
     public const REFERENCES_OURS = 1 << 12;
     public const REFERENCES_THEIRS = 1 << 13;
 
+    public const DISABLED_OURS = 1 << 14;
+
     //Merge strategies
     public const SCAN_AND_LOAD =
         Merge::HEADERS_OVERRIDE
@@ -36,5 +38,6 @@ final class Merge
         | Merge::EXTRACTED_COMMENTS_OURS
         | Merge::REFERENCES_OURS
         | Merge::FLAGS_THEIRS
-        | Merge::COMMENTS_THEIRS;
+        | Merge::COMMENTS_THEIRS
+        | Merge::DISABLED_OURS;
 }

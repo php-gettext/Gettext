@@ -117,7 +117,8 @@ class MergeTest extends TestCase
                   | Merge::EXTRACTED_COMMENTS_OURS  // Keep only the extracted comments
                   | Merge::REFERENCES_OURS          // Keep only the scanned references
                   | Merge::FLAGS_THEIRS             // Keep the flags in PO
-                  | Merge::COMMENTS_THEIRS;         // Keep the comments in PO
+                  | Merge::COMMENTS_THEIRS          // Keep the comments in PO
+                  | Merge::DISABLED_OURS;           // A scanned entry is in use, even if the PO has it obsolete
 
         $this->assertSame($strategy, Merge::SCAN_AND_LOAD);
 
@@ -137,13 +138,13 @@ class MergeTest extends TestCase
         $translation->disable();
         $po->add($translation);
 
-        $merged = $scanned->mergeWith($po)->find(null, 'Obsolete');
+        $merged = $scanned->mergeWith($po, Merge::SCAN_AND_LOAD)->find(null, 'Obsolete');
 
         $this->assertFalse($merged->isDisabled());
         $this->assertSame('Obsolète', $merged->getTranslation());
     }
 
-    public function testOverrideKeepsTheOtherSideObsolete(): void
+    public function testDisabledStateComesFromTheOtherSideByDefault(): void
     {
         $old = Translations::create();
         $old->add(Translation::create(null, 'Obsolete'));
@@ -153,9 +154,8 @@ class MergeTest extends TestCase
         $translation->disable();
         $new->add($translation);
 
-        $merged = $old->mergeWith($new, Merge::TRANSLATIONS_OVERRIDE)->find(null, 'Obsolete');
-
-        $this->assertTrue($merged->isDisabled());
+        $this->assertTrue($old->mergeWith($new)->find(null, 'Obsolete')->isDisabled());
+        $this->assertFalse($old->mergeWith($new, Merge::DISABLED_OURS)->find(null, 'Obsolete')->isDisabled());
     }
 
     private function assertSnapshot(string $name, Translations $translations, bool $forceCreate = false): void

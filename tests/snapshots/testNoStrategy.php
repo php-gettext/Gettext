@@ -44,7 +44,7 @@
             'translation' => 'Intro',
             'plural' => null,
             'pluralTranslations' => [],
-            'disabled' => false,
+            'disabled' => true,
             'previousContext' => null,
             'previousOriginal' => null,
             'previousPlural' => null,
