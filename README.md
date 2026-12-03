@@ -241,6 +241,7 @@ Constant | Description
 `Merge::FLAGS_THEIRS` | Use only the flags of `$translation2`
 `Merge::REFERENCES_OURS` | Use only the references of `$translation1`
 `Merge::REFERENCES_THEIRS` | Use only the references of `$translation2`
+`Merge::DISABLED_OURS` | Keep whether `$translation1` is disabled (obsolete), instead of taking it from `$translation2`
 
 Use the second argument to configure the merging strategy:
 

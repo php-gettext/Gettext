@@ -126,6 +126,37 @@ class MergeTest extends TestCase
         $this->assertSnapshot(__FUNCTION__, $merged);
     }
 
+    public function testReaddedStringIsNoLongerObsolete(): void
+    {
+        $scanned = Translations::create();
+        $scanned->add(Translation::create(null, 'Obsolete'));
+
+        $po = Translations::create();
+        $translation = Translation::create(null, 'Obsolete');
+        $translation->translate('Obsolète');
+        $translation->disable();
+        $po->add($translation);
+
+        $merged = $scanned->mergeWith($po, Merge::SCAN_AND_LOAD | Merge::DISABLED_OURS)->find(null, 'Obsolete');
+
+        $this->assertFalse($merged->isDisabled());
+        $this->assertSame('Obsolète', $merged->getTranslation());
+    }
+
+    public function testDisabledStateComesFromTheOtherSideByDefault(): void
+    {
+        $old = Translations::create();
+        $old->add(Translation::create(null, 'Obsolete'));
+
+        $new = Translations::create();
+        $translation = Translation::create(null, 'Obsolete');
+        $translation->disable();
+        $new->add($translation);
+
+        $this->assertTrue($old->mergeWith($new)->find(null, 'Obsolete')->isDisabled());
+        $this->assertFalse($old->mergeWith($new, Merge::DISABLED_OURS)->find(null, 'Obsolete')->isDisabled());
+    }
+
     private function assertSnapshot(string $name, Translations $translations, bool $forceCreate = false): void
     {
         $file = __DIR__."/snapshots/{$name}.php";

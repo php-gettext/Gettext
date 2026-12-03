@@ -289,7 +289,9 @@ class Translation
             $merged->pluralTranslations = $translation->pluralTranslations;
         }
 
-        $merged->disable($translation->isDisabled());
+        if (!($strategy & Merge::DISABLED_OURS)) {
+            $merged->disable($translation->isDisabled());
+        }
 
         return $merged;
     }
