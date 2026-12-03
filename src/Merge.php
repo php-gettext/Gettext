@@ -38,6 +38,5 @@ final class Merge
         | Merge::EXTRACTED_COMMENTS_OURS
         | Merge::REFERENCES_OURS
         | Merge::FLAGS_THEIRS
-        | Merge::COMMENTS_THEIRS
-        | Merge::DISABLED_OURS;
+        | Merge::COMMENTS_THEIRS;
 }

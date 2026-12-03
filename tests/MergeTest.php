@@ -117,8 +117,7 @@ class MergeTest extends TestCase
                   | Merge::EXTRACTED_COMMENTS_OURS  // Keep only the extracted comments
                   | Merge::REFERENCES_OURS          // Keep only the scanned references
                   | Merge::FLAGS_THEIRS             // Keep the flags in PO
-                  | Merge::COMMENTS_THEIRS          // Keep the comments in PO
-                  | Merge::DISABLED_OURS;           // A scanned entry is in use, even if the PO has it obsolete
+                  | Merge::COMMENTS_THEIRS;         // Keep the comments in PO
 
         $this->assertSame($strategy, Merge::SCAN_AND_LOAD);
 
@@ -138,7 +137,7 @@ class MergeTest extends TestCase
         $translation->disable();
         $po->add($translation);
 
-        $merged = $scanned->mergeWith($po, Merge::SCAN_AND_LOAD)->find(null, 'Obsolete');
+        $merged = $scanned->mergeWith($po, Merge::SCAN_AND_LOAD | Merge::DISABLED_OURS)->find(null, 'Obsolete');
 
         $this->assertFalse($merged->isDisabled());
         $this->assertSame('Obsolète', $merged->getTranslation());
