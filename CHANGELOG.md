@@ -11,6 +11,9 @@ Previous releases are documented in [github releases](https://github.com/oscarot
 - `MoGenerator` writes the header entry by default, so `.mo` files keep `Plural-Forms`. Use `includeHeaders(false)` to leave it out.
 - `MoGenerator` leaves out translations flagged `fuzzy`, as `msgfmt` does. Use `includeFuzzy()` to keep them.
 
+### Fixed
+- `PoGenerator` prefixes every line of a multiline disabled (obsolete) string with `#~`, so tools such as `msgcat` accept the output.
+
 ## [5.7.4] - 2026-11-20
 ### Fixed
 - Add PHPStan level 5 - [#304]
