@@ -62,7 +62,7 @@ class References implements JsonSerializable, Countable, IteratorAggregate
 
     public function count(): int
     {
-        return array_reduce($this->references, function ($carry, $item) {
+        return array_reduce($this->references, function (int $carry, $item): int {
             return $carry + (count($item) ?: 1);
         }, 0);
     }
