@@ -137,7 +137,7 @@ final class PoGenerator extends Generator
                 $line .= "\n";
             }
 
-            $lines[] = self::encode($line);
+            $lines[] = $prefix.self::encode($line);
         }
     }
 

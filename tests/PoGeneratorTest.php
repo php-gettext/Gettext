@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Gettext\Tests;
 
 use Gettext\Generator\PoGenerator;
+use Gettext\Loader\StrictPoLoader;
 use Gettext\Translation;
 use Gettext\Translations;
 use PHPUnit\Framework\TestCase;
@@ -113,6 +114,38 @@ EOT;
     public function testStringEncode(string $encoded, string $decoded): void
     {
         $this->assertSame($encoded, PoGenerator::encode($decoded));
+    }
+
+    public function testDisabledMultilineTranslation(): void
+    {
+        $translations = Translations::create();
+
+        $translation = Translation::create(null, "foo\nbar");
+        $translation->translate("bar\nbaz");
+        $translation->disable();
+        $translations->add($translation);
+
+        $result = (new PoGenerator())->generateString($translations);
+
+        $expected = <<<'EOT'
+msgid ""
+msgstr ""
+
+#~ msgid ""
+#~ "foo\n"
+#~ "bar"
+#~ msgstr ""
+#~ "bar\n"
+#~ "baz"
+
+EOT;
+
+        $this->assertSame($expected, $result);
+
+        $loaded = (new StrictPoLoader())->loadString($result)->find(null, "foo\nbar");
+        $this->assertNotNull($loaded);
+        $this->assertTrue($loaded->isDisabled());
+        $this->assertSame("bar\nbaz", $loaded->getTranslation());
     }
 
     public function testZeroStrings(): void
