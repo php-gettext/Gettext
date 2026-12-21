@@ -15,9 +15,9 @@ Previous releases are documented in [github releases](https://github.com/oscarot
 - `MoGenerator` leaves out translations flagged `fuzzy`, as `msgfmt` does. Use `includeFuzzy()` to keep them.
 
 ### Fixed
-- Prefix every line of multiline disabled strings with #~ in PoGenerator [#320]
 - Keep plural translations when merging with a template [#318]
 - Escape header values in PoGenerator [#315]
+- `PoGenerator` prefixes every line of a multiline disabled (obsolete) string with `#~`, so tools such as `msgcat` accept the output [#320].
 
 ## [5.7.4] - 2026-11-20
 ### Fixed
