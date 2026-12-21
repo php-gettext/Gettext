@@ -6,10 +6,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 Previous releases are documented in [github releases](https://github.com/oscarotero/Gettext/releases)
 
-## [Unreleased]
+## [5.8.0] - 2026-12-21
+### Added
+- Add `Merge::DISABLED_OURS` to keep a re-added string active [#319]
+
 ### Changed
 - `MoGenerator` writes the header entry by default, so `.mo` files keep `Plural-Forms`. Use `includeHeaders(false)` to leave it out.
 - `MoGenerator` leaves out translations flagged `fuzzy`, as `msgfmt` does. Use `includeFuzzy()` to keep them.
+
+### Fixed
+- Prefix every line of multiline disabled strings with #~ in PoGenerator [#320]
+- Keep plural translations when merging with a template [#318]
+- Escape header values in PoGenerator [#315]
 
 ## [5.7.4] - 2026-11-20
 ### Fixed
@@ -158,7 +166,12 @@ Previous releases are documented in [github releases](https://github.com/oscarot
 [#312]: https://github.com/php-gettext/Gettext/issues/312
 [#313]: https://github.com/php-gettext/Gettext/issues/313
 [#314]: https://github.com/php-gettext/Gettext/issues/314
+[#315]: https://github.com/php-gettext/Gettext/issues/315
+[#318]: https://github.com/php-gettext/Gettext/issues/318
+[#319]: https://github.com/php-gettext/Gettext/issues/319
+[#320]: https://github.com/php-gettext/Gettext/issues/320
 
+[5.8.0]: https://github.com/php-gettext/Gettext/compare/v5.7.4...v5.8.0
 [5.7.4]: https://github.com/php-gettext/Gettext/compare/v5.7.3...v5.7.4
 [5.7.3]: https://github.com/php-gettext/Gettext/compare/v5.7.2...v5.7.3
 [5.7.2]: https://github.com/php-gettext/Gettext/compare/v5.7.1...v5.7.2
