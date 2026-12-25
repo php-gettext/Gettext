@@ -96,7 +96,13 @@ final class MoLoader extends Loader
 
             $v = explode("\x00", $translated);
             $translation->translate(array_shift($v));
-            $translation->translatePlural(...array_filter($v));
+
+            // Trailing empty forms are padding, but the others must keep their position
+            while (end($v) === '') {
+                array_pop($v);
+            }
+
+            $translation->translatePlural(...$v);
         }
 
         return $translations;
