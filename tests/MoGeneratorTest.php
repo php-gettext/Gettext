@@ -113,4 +113,52 @@ class MoGeneratorTest extends TestCase
         $this->assertSame('0', $translation->getPlural());
         $this->assertSame(['Plural'], $translation->getPluralTranslations());
     }
+
+    /**
+     * @dataProvider pluralPositionsProvider
+     */
+    public function testPluralTranslationsKeepTheirPosition(array $plurals): void
+    {
+        $translations = Translations::create();
+        $translations->setLanguage('ru');
+        $translation = Translation::create(null, '%d file');
+        $translation->setPlural('%d files');
+        $translation->translate('one');
+        $translation->translatePlural(...$plurals);
+        $translations->add($translation);
+
+        $result = (new MoLoader())->loadString((new MoGenerator())->generateString($translations));
+
+        $this->assertSame($plurals, $result->find(null, '%d file')->getPluralTranslations());
+    }
+
+    public static function pluralPositionsProvider(): array
+    {
+        return [
+            'untranslated form' => [['', 'many']],
+            'zero' => [['0', 'many']],
+            'zero at the end' => [['few', '0']],
+        ];
+    }
+
+    public function testSinglePluralFormKeepsThePlural(): void
+    {
+        $translations = Translations::create();
+        $translations->setLanguage('ja');
+        $translation = Translation::create(null, '%d file');
+        $translation->setPlural('%d files');
+        $translation->translate('%d ファイル');
+        $translations->add($translation);
+
+        $mo = (new MoGenerator())->generateString($translations);
+
+        $this->assertStringContainsString("%d file\x00%d files\x00", $mo);
+        $this->assertStringEndsWith("\x00%d ファイル\x00", $mo);
+
+        $translation = (new MoLoader())->loadString($mo)->find(null, '%d file');
+
+        $this->assertSame('%d files', $translation->getPlural());
+        $this->assertSame('%d ファイル', $translation->getTranslation());
+        $this->assertSame([], $translation->getPluralTranslations());
+    }
 }
