@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Gettext\Tests;
 
 use Gettext\Generator\PoGenerator;
+use Gettext\Loader\Loader;
+use Gettext\Loader\PoLoader;
 use Gettext\Loader\StrictPoLoader;
 use Gettext\Translation;
 use Gettext\Translations;
@@ -197,5 +199,29 @@ msgstr ""
 EOT;
 
         $this->assertSame($expected, (new PoGenerator())->generateString($translations));
+    }
+
+    /**
+     * @dataProvider loaderProvider
+     */
+    public function testHeaderValuesAreKept(Loader $loader): void
+    {
+        $headers = [
+            'X-Poedit-Basepath' => 'C:\\temp\\new',
+            'X-Quoted' => '"Josep" and \\"Maria\\"',
+        ];
+        $translations = Translations::create();
+        foreach ($headers as $name => $value) {
+            $translations->getHeaders()->set($name, $value);
+        }
+
+        $po = (new PoGenerator())->generateString($translations);
+
+        $this->assertSame($headers, $loader->loadString($po)->getHeaders()->toArray());
+    }
+
+    public function loaderProvider(): array
+    {
+        return [[new PoLoader()], [new StrictPoLoader()]];
     }
 }

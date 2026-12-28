@@ -170,8 +170,6 @@ final class PoLoader extends Loader
         $name = null;
 
         foreach ($lines as $line) {
-            $line = self::decode($line);
-
             if ($line === '') {
                 continue;
             }
