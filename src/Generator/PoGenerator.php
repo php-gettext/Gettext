@@ -41,11 +41,11 @@ final class PoGenerator extends Generator
         //Translations
         foreach ($translations as $translation) {
             foreach ($translation->getComments() as $comment) {
-                $lines[] = sprintf('# %s', $comment);
+                self::appendCommentLines($lines, '#', $comment);
             }
 
             foreach ($translation->getExtractedComments() as $comment) {
-                $lines[] = sprintf('#. %s', $comment);
+                self::appendCommentLines($lines, '#.', $comment);
             }
 
             foreach ($translation->getReferences() as $filename => $lineNumbers) {
@@ -113,6 +113,16 @@ final class PoGenerator extends Generator
     private static function hasValue(?string $value): bool
     {
         return $value !== null && $value !== '';
+    }
+
+    /**
+     * Add a comment with the prefix in front of each of its lines, a line without it isn't a comment.
+     */
+    private static function appendCommentLines(array &$lines, string $prefix, string $comment): void
+    {
+        foreach (explode("\n", $comment) as $line) {
+            $lines[] = sprintf('%s %s', $prefix, $line);
+        }
     }
 
     /**
