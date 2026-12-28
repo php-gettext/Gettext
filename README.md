@@ -87,6 +87,9 @@ $translations->add($translation);
 //Find a specific translation
 $translation = $translations->find('comments', 'One comment');
 
+//Or find it by its id
+$translation = $translations->findById($translation->getId());
+
 //Edit headers, domain, etc
 $translations->getHeaders()->set('Last-Translator', 'Oscar Otero');
 $translations->setDomain('my-blog');

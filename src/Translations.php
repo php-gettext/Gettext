@@ -169,6 +169,11 @@ class Translations implements Countable, IteratorAggregate
         return $this->translations[(Translation::create($context, $original))->getId()] ?? null;
     }
 
+    public function findById(string $id): ?Translation
+    {
+        return $this->translations[$id] ?? null;
+    }
+
     public function has(Translation $translation): bool
     {
         return (bool) ($this->translations[$translation->getId()] ?? false);
