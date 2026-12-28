@@ -10,6 +10,7 @@ Previous releases are documented in [github releases](https://github.com/oscarot
 ### Fixed
 - `MoLoader` keeps the position of plural translations when one of them is empty or `0`.
 - `MoGenerator` writes `msgid_plural` for languages with a single plural form, such as Japanese.
+- `PoLoader` reads the previous strings of a translation (`#| msgid`), as `StrictPoLoader` does.
 
 ## [5.8.0] - 2026-12-21
 ### Added

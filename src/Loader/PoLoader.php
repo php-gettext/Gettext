@@ -35,15 +35,12 @@ final class PoLoader extends Loader
             }
 
             //Multiline
+            //The next line can start with #~ (disabled), #| (previous string) or #~| (both)
             while (substr($line, -1, 1) === '"'
                 && $nextLine !== false
-                && (substr(trim($nextLine), 0, 1) === '"' || substr(trim($nextLine), 0, 4) === '#~ "')
+                && preg_match('/^(?:(?:#~|#\||#~\||#~ #\|)\s+)?"/', trim($nextLine), $matches)
             ) {
-                if (substr(trim($nextLine), 0, 1) === '"') { // Normal multiline
-                    $line = substr($line, 0, -1).substr(trim($nextLine), 1);
-                } elseif (substr(trim($nextLine), 0, 4) === '#~ "') { // Disabled multiline
-                    $line = substr($line, 0, -1).substr(trim($nextLine), 4);
-                }
+                $line = substr($line, 0, -1).substr(trim($nextLine), strlen($matches[0]));
                 $nextLine = next($lines);
             }
 
@@ -67,6 +64,15 @@ final class PoLoader extends Loader
 
                 $splitLine = preg_split('/\s+/', $data, 2);
                 $key = $splitLine[0];
+                $data = $splitLine[1] ?? '';
+            } elseif ($key === '#~|') { // GNU gettext writes the previous strings of a disabled entry like this
+                $translation->disable();
+                $key = '#|';
+            }
+
+            if ($key === '#|') {
+                $splitLine = preg_split('/\s+/', $data, 2);
+                $key = '#| '.$splitLine[0];
                 $data = $splitLine[1] ?? '';
             }
 
@@ -94,6 +100,15 @@ final class PoLoader extends Loader
                             $translation->getReferences()->add($matches[1], $line);
                         }
                     }
+                    break;
+                case '#| msgctxt':
+                    $translation->setPreviousContext(self::decode($data));
+                    break;
+                case '#| msgid':
+                    $translation->setPreviousOriginal(self::decode($data));
+                    break;
+                case '#| msgid_plural':
+                    $translation->setPreviousPlural(self::decode($data));
                     break;
                 case 'msgctxt':
                     $translation = $translation->withContext(self::decode($data));
