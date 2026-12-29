@@ -23,6 +23,34 @@ class PoLoaderTest extends BasePoLoaderTestCase
         $this->assertSame($decoded, PoLoader::decode($source));
     }
 
+    public function testMultilinePreviousStrings(): void
+    {
+        $po = <<<'EOT'
+#, fuzzy
+#| msgid ""
+#| "Hello\n"
+#| "World"
+msgid "Hello, World"
+msgstr "Hallo Welt"
+
+#~| msgid ""
+#~| "Good\n"
+#~| "bye"
+#~ msgid "Goodbye"
+#~ msgstr "Tschüss"
+EOT;
+        $translations = $this->createPoLoader()->loadString($po);
+
+        $translation = $translations->find(null, 'Hello, World');
+        $this->assertSame("Hello\nWorld", $translation->getPreviousOriginal());
+        $this->assertSame('Hallo Welt', $translation->getTranslation());
+        $this->assertFalse($translation->isDisabled());
+
+        $translation = $translations->find(null, 'Goodbye');
+        $this->assertSame("Good\nbye", $translation->getPreviousOriginal());
+        $this->assertTrue($translation->isDisabled());
+    }
+
     public function testCommentsBeforeEmptyComment(): void
     {
         $po = <<<'EOT'
