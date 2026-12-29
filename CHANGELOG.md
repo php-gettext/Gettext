@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 Previous releases are documented in [github releases](https://github.com/oscarotero/Gettext/releases)
 
 ## [Unreleased]
+### Added
+- Add `Translations::findById()` to find a translation by its id [#281]
+
 ### Fixed
 - `PoLoader` keeps backslashes in header values, such as `X-Poedit-Basepath: C:\temp`.
 - `MoLoader` keeps the position of plural translations when one of them is empty or `0`.
@@ -161,6 +164,7 @@ Previous releases are documented in [github releases](https://github.com/oscarot
 [#265]: https://github.com/php-gettext/Gettext/issues/265
 [#276]: https://github.com/php-gettext/Gettext/issues/276
 [#278]: https://github.com/php-gettext/Gettext/issues/278
+[#281]: https://github.com/php-gettext/Gettext/issues/281
 [#282]: https://github.com/php-gettext/Gettext/issues/282
 [#296]: https://github.com/php-gettext/Gettext/issues/296
 [#299]: https://github.com/php-gettext/Gettext/issues/299
