@@ -186,6 +186,38 @@ EOT;
         $this->assertSame($expected, (new PoGenerator())->generateString($translations));
     }
 
+    public function testMultilineComments(): void
+    {
+        $translations = Translations::create();
+
+        $translation = Translation::create(null, 'Open');
+        $translation->translate('Abrir');
+        $translation->getComments()->add("Button label\nmsgid is a verb");
+        $translation->getExtractedComments()->add("translators: menu\nor toolbar");
+        $translations->add($translation);
+
+        $result = (new PoGenerator())->generateString($translations);
+
+        $expected = <<<'EOT'
+msgid ""
+msgstr ""
+
+# Button label
+# msgid is a verb
+#. translators: menu
+#. or toolbar
+msgid "Open"
+msgstr "Abrir"
+
+EOT;
+
+        $this->assertSame($expected, $result);
+
+        $loaded = (new StrictPoLoader())->loadString($result)->find(null, 'Open');
+        $this->assertNotNull($loaded);
+        $this->assertSame(['Button label', 'msgid is a verb'], $loaded->getComments()->toArray());
+    }
+
     public function testHeaderValuesAreEscaped(): void
     {
         $translations = Translations::create();
