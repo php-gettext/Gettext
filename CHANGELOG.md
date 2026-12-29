@@ -8,6 +8,7 @@ Previous releases are documented in [github releases](https://github.com/oscarot
 
 ## [Unreleased]
 ### Fixed
+- `PoLoader` keeps backslashes in header values, such as `X-Poedit-Basepath: C:\temp`.
 - `MoLoader` keeps the position of plural translations when one of them is empty or `0`.
 - `MoGenerator` writes `msgid_plural` for languages with a single plural form, such as Japanese.
 
