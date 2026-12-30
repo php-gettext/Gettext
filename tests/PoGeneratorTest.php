@@ -218,6 +218,38 @@ EOT;
         $this->assertSame(['Button label', 'msgid is a verb'], $loaded->getComments()->toArray());
     }
 
+    /**
+     * @dataProvider loaderProvider
+     */
+    public function testReferencesWithSpaces(Loader $loader): void
+    {
+        $translations = Translations::create();
+        $translation = Translation::create(null, 'one');
+        $translation->getReferences()
+            ->add('header.php', 1)
+            ->add('My Theme/header.php', 12)
+            ->add('My Theme/header.php', 15)
+            ->add('My Theme/footer.php')
+            ->add('123');
+        $translations->add($translation);
+
+        $po = (new PoGenerator())->generateString($translations);
+
+        $expected = <<<EOT
+#: header.php:1
+#: \u{2068}My Theme/header.php\u{2069}:12
+#: \u{2068}My Theme/header.php\u{2069}:15
+#: \u{2068}My Theme/footer.php\u{2069}
+#: 123
+msgid "one"
+EOT;
+        $this->assertStringContainsString($expected, $po);
+        $this->assertSame(
+            $translation->getReferences()->toArray(),
+            $loader->loadString($po)->find(null, 'one')->getReferences()->toArray()
+        );
+    }
+
     public function testHeaderValuesAreEscaped(): void
     {
         $translations = Translations::create();

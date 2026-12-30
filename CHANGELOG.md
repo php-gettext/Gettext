@@ -11,6 +11,7 @@ Previous releases are documented in [github releases](https://github.com/oscarot
 - Add `Translations::findById()` to find a translation by its id [#281]
 
 ### Fixed
+- References to file names with spaces are read and written like GNU gettext 0.22 does, surrounded by U+2068 and U+2069.
 - `PoLoader` keeps backslashes in header values, such as `X-Poedit-Basepath: C:\temp`.
 - `MoLoader` keeps the position of plural translations when one of them is empty or `0`.
 - `PoGenerator` prefixes every line of a multiline comment.

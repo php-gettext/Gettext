@@ -285,13 +285,7 @@ final class StrictPoLoader extends Loader
                 }
                 break;
             case ':':
-                $data = $this->readCommentString();
-                foreach (preg_split('/\s+/', trim($data)) as $value) {
-                    if (preg_match('/^(.+)(:(\d*))?$/U', $value, $matches)) {
-                        $line = isset($matches[3]) ? intval($matches[3]) : null;
-                        $this->translation->getReferences()->add($matches[1], $line);
-                    }
-                }
+                self::addReferences($this->translation, $this->readCommentString());
                 break;
             case '.':
                 $data = $this->readCommentString();
