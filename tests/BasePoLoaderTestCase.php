@@ -73,6 +73,89 @@ EOT
         $this->assertSame('bs', $translations->getLanguage());
     }
 
+    public function testAdjacentEntriesAfterHeader(): void
+    {
+        $po = <<<'EOT'
+# Catalog description
+msgid ""
+msgstr ""
+"Language: es\n"
+msgid "one"
+msgstr "uno"
+msgid "two"
+msgstr "dos"
+EOT;
+        $translations = $this->createPoLoader()->loadString($po);
+
+        $this->assertSame('Catalog description', $translations->getDescription());
+        $this->assertSame('es', $translations->getLanguage());
+        $this->assertCount(2, $translations);
+        $this->assertSame('uno', $translations->find(null, 'one')->getTranslation());
+        $this->assertSame('dos', $translations->find(null, 'two')->getTranslation());
+    }
+
+    public function testAdjacentEntryWithComments(): void
+    {
+        $po = <<<'EOT'
+msgid "one"
+msgstr "uno"
+# Translator comment
+#. Extracted comment
+#: example.php:12
+#, fuzzy
+msgid "two"
+msgstr "dos"
+EOT;
+        $translations = $this->createPoLoader()->loadString($po);
+
+        $this->assertCount(2, $translations);
+        $this->assertSame('uno', $translations->find(null, 'one')->getTranslation());
+        $translation = $translations->find(null, 'two');
+        $this->assertSame(['Translator comment'], $translation->getComments()->toArray());
+        $this->assertSame(['Extracted comment'], $translation->getExtractedComments()->toArray());
+        $this->assertSame(['example.php' => [12]], $translation->getReferences()->toArray());
+        $this->assertSame(['fuzzy'], $translation->getFlags()->toArray());
+    }
+
+    public function testAdjacentContextAfterPlural(): void
+    {
+        $po = <<<'EOT'
+msgid "file"
+msgid_plural "files"
+msgstr[0] "archivo"
+msgstr[1] "archivos"
+msgctxt "menu"
+msgid "file"
+msgstr "Archivo"
+EOT;
+        $translations = $this->createPoLoader()->loadString($po);
+
+        $this->assertCount(2, $translations);
+        $translation = $translations->find(null, 'file');
+        $this->assertSame('files', $translation->getPlural());
+        $this->assertSame('archivo', $translation->getTranslation());
+        $this->assertSame(['archivos'], $translation->getPluralTranslations());
+        $this->assertSame('Archivo', $translations->find('menu', 'file')->getTranslation());
+    }
+
+    public function testAdjacentDisabledEntries(): void
+    {
+        $po = <<<'EOT'
+msgid "one"
+msgstr "uno"
+#~ msgid "two"
+#~ msgstr "dos"
+#~ msgid "three"
+#~ msgstr "tres"
+EOT;
+        $translations = $this->createPoLoader()->loadString($po);
+
+        $this->assertCount(3, $translations);
+        $this->assertFalse($translations->find(null, 'one')->isDisabled());
+        $this->assertTrue($translations->find(null, 'two')->isDisabled());
+        $this->assertTrue($translations->find(null, 'three')->isDisabled());
+    }
+
     private function translation1(Translation $translation): void
     {
         $this->assertSame(
