@@ -55,6 +55,9 @@ final class PoLoader extends Loader
                 continue;
             }
 
+            // The space after `#`, `#,`, `#:` and `#.` is optional: `#,fuzzy` is the same as `#, fuzzy`
+            $line = preg_replace('/^#(?:[,:.]|(?![,:.~|=!]))(?=\S)/', '$0 ', $line);
+
             $splitLine = preg_split('/\s+/', $line, 2);
             $key = $splitLine[0];
             $data = $splitLine[1] ?? '';
