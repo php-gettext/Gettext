@@ -287,6 +287,53 @@ EOT;
         );
     }
 
+    public function referencesProvider(): array
+    {
+        return [
+            ["\u{2068}My Theme/header.php\u{2069}:12", ['My Theme/header.php' => [12]]],
+            ["\u{2068}My Theme/header.php\u{2069}", ['My Theme/header.php' => []]],
+            ["\u{2068}C:/My Theme/a.php\u{2069}:10\r", ['C:/My Theme/a.php' => [10]]],
+            [
+                "a.php:1 \u{2068}b c.php\u{2069}:2 \u{2068}b c.php\u{2069}:3 \u{2068}d  e.php\u{2069} f.php",
+                ['a.php' => [1], 'b c.php' => [2, 3], 'd  e.php' => [], 'f.php' => []],
+            ],
+            ["\u{2068}€ “b”.php\u{2069}:1", ['€ “b”.php' => [1]]],
+            // Not closed
+            ["\u{2068}a b.php:1 c.php:2", ["\u{2068}a" => [], 'b.php' => [1], 'c.php' => [2]]],
+            [
+                "\u{2068}a.php:1 c.php:2 \u{2068}d e.php\u{2069}:3",
+                ["\u{2068}a.php" => [1], 'c.php' => [2], 'd e.php' => [3]],
+            ],
+            // Empty
+            [
+                "\u{2068}\u{2069}:3 c.php:2 \u{2068}d e.php\u{2069}:4",
+                ["\u{2068}\u{2069}" => [3], 'c.php' => [2], 'd e.php' => [4]],
+            ],
+        ];
+    }
+
+    /**
+     * @dataProvider referencesProvider
+     */
+    public function testReferencesWithSpaces(string $references, array $expected): void
+    {
+        $po = "#: $references\nmsgid \"one\"\nmsgstr \"uno\"\n";
+        $translation = $this->createPoLoader()->loadString($po)->find(null, 'one');
+
+        $this->assertSame($expected, $translation->getReferences()->toArray());
+    }
+
+    public function testLongReferences(): void
+    {
+        $name = str_repeat('a b.', 25000);
+        $this->testReferencesWithSpaces("\u{2068}$name\u{2069}:3 c.php:4", [$name => [3], 'c.php' => [4]]);
+
+        // The limit is very high on purpose: this takes much less than a second unless the time is quadratic
+        $start = microtime(true);
+        $this->testReferencesWithSpaces(str_repeat("\u{2068}a ", 100000).'c.php:4', ["\u{2068}a" => [], 'c.php' => [4]]);
+        $this->assertLessThan(10, microtime(true) - $start);
+    }
+
     public function testZeroStrings(): void
     {
         $po = <<<'EOT'

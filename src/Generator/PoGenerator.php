@@ -49,6 +49,11 @@ final class PoGenerator extends Generator
             }
 
             foreach ($translation->getReferences() as $filename => $lineNumbers) {
+                // Like GNU gettext, so the file name can be told apart from other references
+                if (strpbrk((string) $filename, " \t") !== false) {
+                    $filename = "\u{2068}{$filename}\u{2069}";
+                }
+
                 if (empty($lineNumbers)) {
                     $lines[] = sprintf('#: %s', $filename);
                     continue;

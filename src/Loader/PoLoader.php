@@ -94,12 +94,7 @@ final class PoLoader extends Loader
                     }
                     break;
                 case '#:':
-                    foreach (preg_split('/\s+/', trim($data)) as $value) {
-                        if (preg_match('/^(.+)(:(\d*))?$/U', $value, $matches)) {
-                            $line = isset($matches[3]) ? intval($matches[3]) : null;
-                            $translation->getReferences()->add($matches[1], $line);
-                        }
-                    }
+                    self::addReferences($translation, $data);
                     break;
                 case '#| msgctxt':
                     $translation->setPreviousContext(self::decode($data));
