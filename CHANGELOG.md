@@ -16,6 +16,7 @@ Previous releases are documented in [github releases](https://github.com/oscarot
 - `PoGenerator` prefixes every line of a multiline comment.
 - `MoGenerator` writes `msgid_plural` for languages with a single plural form, such as Japanese.
 - `PoLoader` reads the previous strings of a translation (`#| msgid`), as `StrictPoLoader` does.
+- `PoLoader` reads flags, references and comments without a space after the marker, such as `#,fuzzy` or `#:src/file.php:1`. `MoGenerator` now leaves out the translations with `#,fuzzy`, like those with `#, fuzzy`.
 
 ## [5.8.0] - 2026-12-21
 ### Added

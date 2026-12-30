@@ -81,4 +81,20 @@ EOT;
         $this->assertSame('Hallo', $translations->find(null, 'Hello')->getTranslation());
         $this->assertSame(['Reviewed by Max'], $translations->find(null, 'Bye')->getComments()->toArray());
     }
+
+    public function testUnsupportedMarkersAreNotComments(): void
+    {
+        $po = <<<'EOT'
+#=fuzzy
+#!fuzzy
+#~msgid "Old"
+#|msgid "Previous"
+msgid "Hello"
+msgstr "Hallo"
+EOT;
+        $translations = $this->createPoLoader()->loadString($po);
+
+        $this->assertCount(1, $translations);
+        $this->assertCount(0, $translations->find(null, 'Hello')->getComments());
+    }
 }

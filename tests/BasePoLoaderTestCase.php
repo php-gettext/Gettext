@@ -366,4 +366,46 @@ EOT;
         $this->assertEquals($translation->getPreviousOriginal(), 'previous original');
         $this->assertEquals($translation->getPreviousPlural(), 'previous plural');
     }
+
+    public function testCommentsWithoutSpace(): void
+    {
+        $po = <<<'EOT'
+#German translation for myapp.
+#,fuzzy
+msgid ""
+msgstr ""
+"Language: de\n"
+
+#Reviewed by Max
+#.Button label
+#:src/home.php:12 src/menu.php:3
+#,fuzzy,php-format
+msgid "Hello %s"
+msgstr "Hallo %s"
+
+#. Link label
+#: src/footer.php:8
+#, php-format
+msgid "Bye %s"
+msgstr "Tschüss %s"
+EOT;
+        $translations = $this->createPoLoader()->loadString($po);
+
+        $this->assertSame('German translation for myapp.', $translations->getDescription());
+        $this->assertSame(['fuzzy'], $translations->getFlags()->toArray());
+        $this->assertCount(2, $translations);
+
+        $translation = $translations->find(null, 'Hello %s');
+        $this->assertSame('Hallo %s', $translation->getTranslation());
+        $this->assertSame(['Reviewed by Max'], $translation->getComments()->toArray());
+        $this->assertSame(['Button label'], $translation->getExtractedComments()->toArray());
+        $this->assertSame(['src/home.php' => [12], 'src/menu.php' => [3]], $translation->getReferences()->toArray());
+        $this->assertSame(['fuzzy', 'php-format'], $translation->getFlags()->toArray());
+
+        $translation = $translations->find(null, 'Bye %s');
+        $this->assertSame('Tschüss %s', $translation->getTranslation());
+        $this->assertSame(['Link label'], $translation->getExtractedComments()->toArray());
+        $this->assertSame(['src/footer.php' => [8]], $translation->getReferences()->toArray());
+        $this->assertSame(['php-format'], $translation->getFlags()->toArray());
+    }
 }
