@@ -51,6 +51,87 @@ EOT;
         $this->assertTrue($translation->isDisabled());
     }
 
+    public function testCommentBetweenPluralTranslations(): void
+    {
+        $po = <<<'EOT'
+msgid "file"
+msgid_plural "files"
+msgstr[0] "archivo"
+# Keep the plural forms together
+msgstr[1] "archivos"
+EOT;
+        $translation = $this->createPoLoader()->loadString($po)->find(null, 'file');
+
+        $this->assertSame('archivo', $translation->getTranslation());
+        $this->assertSame(['archivos'], $translation->getPluralTranslations());
+        $this->assertSame(['Keep the plural forms together'], $translation->getComments()->toArray());
+    }
+
+    public function testTrailingCommentsAndFlags(): void
+    {
+        $po = <<<'EOT'
+msgid "one"
+msgstr "uno"
+# Before a blank line
+#, fuzzy
+
+msgid "two"
+msgstr "dos"
+#, php-format
+# At the end of the file
+EOT;
+        $translations = $this->createPoLoader()->loadString($po);
+        $one = $translations->find(null, 'one');
+        $two = $translations->find(null, 'two');
+
+        $this->assertSame(['Before a blank line'], $one->getComments()->toArray());
+        $this->assertSame(['fuzzy'], $one->getFlags()->toArray());
+        $this->assertSame(['At the end of the file'], $two->getComments()->toArray());
+        $this->assertSame(['php-format'], $two->getFlags()->toArray());
+    }
+
+    public function testAdjacentEntryWithPreviousOriginal(): void
+    {
+        $po = <<<'EOT'
+msgid "one"
+msgstr "uno"
+#| msgid "old "
+#| "two"
+#~ msgctxt "menu"
+#~ msgid "two"
+#~ msgstr "dos"
+EOT;
+        $translations = $this->createPoLoader()->loadString($po);
+
+        $this->assertCount(2, $translations);
+        $one = $translations->find(null, 'one');
+        $two = $translations->find('menu', 'two');
+        $this->assertNull($one->getPreviousOriginal());
+        $this->assertFalse($one->isDisabled());
+        $this->assertSame('old two', $two->getPreviousOriginal());
+        $this->assertTrue($two->isDisabled());
+    }
+
+    public function testAdjacentDisabledEntryWithPreviousOriginal(): void
+    {
+        $po = <<<'EOT'
+msgid "one"
+msgstr "uno"
+#~| msgid "old two"
+#~ msgid "two"
+#~ msgstr "dos"
+EOT;
+        $translations = $this->createPoLoader()->loadString($po);
+
+        $this->assertCount(2, $translations);
+        $one = $translations->find(null, 'one');
+        $two = $translations->find(null, 'two');
+        $this->assertFalse($one->isDisabled());
+        $this->assertNull($one->getPreviousOriginal());
+        $this->assertTrue($two->isDisabled());
+        $this->assertSame('old two', $two->getPreviousOriginal());
+    }
+
     public function testCommentsBeforeEmptyComment(): void
     {
         $po = <<<'EOT'

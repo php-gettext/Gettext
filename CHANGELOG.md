@@ -16,6 +16,7 @@ Previous releases are documented in [github releases](https://github.com/oscarot
 - `PoGenerator` prefixes every line of a multiline comment.
 - `MoGenerator` writes `msgid_plural` for languages with a single plural form, such as Japanese.
 - `PoLoader` reads the previous strings of a translation (`#| msgid`), as `StrictPoLoader` does.
+- `PoLoader` reads entries that have no blank line between them [#326]
 
 ## [5.8.0] - 2026-12-21
 ### Added
@@ -182,6 +183,7 @@ Previous releases are documented in [github releases](https://github.com/oscarot
 [#318]: https://github.com/php-gettext/Gettext/issues/318
 [#319]: https://github.com/php-gettext/Gettext/issues/319
 [#320]: https://github.com/php-gettext/Gettext/issues/320
+[#326]: https://github.com/php-gettext/Gettext/issues/326
 
 [5.8.0]: https://github.com/php-gettext/Gettext/compare/v5.7.4...v5.8.0
 [5.7.4]: https://github.com/php-gettext/Gettext/compare/v5.7.3...v5.7.4

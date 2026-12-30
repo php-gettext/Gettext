@@ -18,6 +18,8 @@ final class PoLoader extends Loader
         $lines = explode("\n", $string);
         $line = current($lines);
         $translation = $this->createTranslation(null, '');
+        $hasMsgstr = false;
+        $checkedComments = false;
 
         while ($line !== false) {
             $line = trim($line);
@@ -51,6 +53,8 @@ final class PoLoader extends Loader
                 }
 
                 $translation = $this->createTranslation(null, '');
+                $hasMsgstr = false;
+                $checkedComments = false;
                 $line = $nextLine;
                 continue;
             }
@@ -59,15 +63,33 @@ final class PoLoader extends Loader
             $key = $splitLine[0];
             $data = $splitLine[1] ?? '';
 
-            if ($key === '#~') {
-                $translation->disable();
+            $disabled = $key === '#~' || $key === '#~|';
 
+            if ($key === '#~') {
                 $splitLine = preg_split('/\s+/', $data, 2);
                 $key = $splitLine[0];
                 $data = $splitLine[1] ?? '';
             } elseif ($key === '#~|') { // GNU gettext writes the previous strings of a disabled entry like this
-                $translation->disable();
                 $key = '#|';
+            }
+
+            $isComment = strpos($key, '#') === 0;
+            if ($hasMsgstr && ($key === 'msgid' || $key === 'msgctxt'
+                || ($isComment && !$checkedComments && self::commentsPrecedeEntry($lines, key($lines))))
+            ) {
+                if (!self::isEmpty($translation)) {
+                    $translations->add($translation);
+                }
+
+                $translation = $this->createTranslation(null, '');
+                $hasMsgstr = false;
+            }
+
+            // Only look ahead once per run of comments.
+            $checkedComments = $hasMsgstr && $isComment;
+
+            if ($disabled) {
+                $translation->disable();
             }
 
             if ($key === '#|') {
@@ -79,6 +101,10 @@ final class PoLoader extends Loader
             if ($data === '') {
                 $line = $nextLine;
                 continue;
+            }
+
+            if ($key === 'msgstr' || strpos($key, 'msgstr[') === 0) {
+                $hasMsgstr = true;
             }
 
             switch ($key) {
@@ -172,6 +198,23 @@ final class PoLoader extends Loader
         }
 
         return $translations;
+    }
+
+    private static function commentsPrecedeEntry(array $lines, ?int $index): bool
+    {
+        for (; $index !== null && isset($lines[$index]); ++$index) {
+            $line = trim($lines[$index]);
+            if ($line === '#') {
+                break;
+            }
+
+            $line = preg_replace('/^#~(?:\s+|$)/', '', $line);
+            if (strpos($line, '#') !== 0) {
+                return preg_match('/^(?:msgid|msgctxt)(?:\s|$)/', $line) === 1;
+            }
+        }
+
+        return false;
     }
 
     private static function parseHeaders(?string $string): array
